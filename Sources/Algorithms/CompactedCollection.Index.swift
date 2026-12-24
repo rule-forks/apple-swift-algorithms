@@ -1,0 +1,33 @@
+// ===----------------------------------------------------------------------===//
+//
+// This source file is part of the Swift Algorithms open source project
+//
+// Copyright (c) 2020-2021 Apple Inc. and the Swift project authors
+// Licensed under Apache License v2.0 with Runtime Library Exception
+//
+// See https://swift.org/LICENSE.txt for license information
+//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+extension CompactedCollection {
+    public struct Index {
+        @usableFromInline
+        internal let base: Base.Index
+
+        @inlinable
+        internal init(base: Base.Index) {
+            self.base = base
+        }
+    }
+}
+
+extension CompactedCollection.Index: Swift::Comparable {
+    @inlinable
+    public static func < (lhs: CompactedCollection.Index, rhs: CompactedCollection.Index) -> Bool {
+        lhs.base < rhs.base
+    }
+}
+
+extension CompactedCollection.Index: Swift::Hashable where Base.Index: Swift::Hashable {}

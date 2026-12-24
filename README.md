@@ -1,66 +1,53 @@
-# Swift Algorithms
+# apple-swift-algorithms
 
-**Swift Algorithms** is an open-source package of sequence and collection algorithms, along with their related types.
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-## Overview
+A fork of `apple/swift-algorithms`. Not affiliated with `apple`.
 
-The Algorithms package provides a variety of sequence and collection operations, letting you cycle over a collection's elements, find combinations and permutations, create a random sample, and more.
+The API of Apple's [swift-algorithms](https://github.com/apple/swift-algorithms) 1.2.1, over rule.codes' [collection](https://github.com/rule-codes/collection), [sequence](https://github.com/rule-codes/sequence), [standard-library-extensions](https://github.com/rule-codes/standard-library-extensions) and [exponential](https://github.com/rule-codes/exponential).
 
-For example, the package includes a group of "chunking" methods, each of which breaks a collection into consecutive subsequences. One version tests adjacent elements to find the breaking point between chunks — you can use it to quickly separate an array into ascending runs:
+Code that is written against Apple's library builds against this one when its manifest changes the lines below. The module is still `Algorithms`, and Apple's own tests pass against it.
 
-```swift
-let numbers = [10, 20, 30, 10, 40, 40, 10, 20]
-let chunks = numbers.chunked(by: { $0 <= $1 })
-// [[10, 20, 30], [10, 40, 40], [10, 20]]
-```
-
-Another version looks for a change in the transformation of each successive value. You can use that to separate a list of names into groups by the first character:
-
-```swift
-let names = ["Cassie", "Chloe", "Jasmine", "Jordan", "Taylor"]
-let chunks = names.chunked(on: \.first)
-// [["Cassie", "Chloe"], ["Jasmine", "Jordan"], ["Taylor"]]
-```
-
-Explore more chunking methods and the remainder of the `Algorithms` package in the links below.
-
-## Documentation
-
-For API documentation, see the library's official documentation in Xcode or on the Web.
-
-- [API documentation][docs]
-- [Swift.org announcement][announcement]
-- [API Proposals/Guides][guides]
-
-## Adding Swift Algorithms as a Dependency
-
-To use the `Algorithms` library in a SwiftPM project, 
-add the following line to the dependencies in your `Package.swift` file:
+| Apple's name | What gives it here |
+|---|---|
+| `adjacentPairs()`, `windows(ofCount:)`, `chunks(ofCount:)`, `evenlyChunked(in:)`, the lazy `chunked(by:)` and `chunked(on:)`, `product(_:_:)`, `combinations(ofCount:)`, `permutations(ofCount:)`, `uniquePermutations(ofCount:)`, and `striding(by:)` and the lazy `split` of a collection | wrappers over the views of collection |
+| `chain(_:_:)`, `cycled()`, `cycled(times:)`, `interspersed(with:)`, `joined(by:)`, the lazy `reductions` and `uniqued(on:)`, `uniqued()`, `firstNonNil(_:)`, and `striding(by:)` and the lazy `split` of a sequence | wrappers over the views of sequence, and one forwarder |
+| `min(count:sortedBy:)`, `max(count:sortedBy:)`, `minAndMax(by:)`, `stablePartition(by:)`, `partitioned(by:)`, `partitioningIndex(where:)`, `rotate(toStartAt:)`, `reverse(subrange:)`, `endOfPrefix(while:)`, `startOfSuffix(while:)` and the trimming functions | forwarders to standard-library-extensions |
+| `randomSample(count:using:)`, `randomStableSample(count:using:)` | Apple's algorithms, over the logarithms of exponential, so that a seeded generator draws the sample it draws with Apple's library |
+| `partition(subrange:by:)` of a bidirectional collection | Apple's algorithm, so that the elements come in the order Apple's library gives |
+| `compacted()`, `grouped(by:)` | the standard library |
+| `indexed()`, `keyed(by:)`, and the functions that build an array at once: `chunked`, `joined(by:)` with a closure, `reductions`, `uniqued(on:)` | small loops and wrappers of this package, after Apple's |
 
 ```swift
-.package(url: "https://github.com/apple/swift-algorithms", from: "1.2.0"),
+// Apple's package
+.package(url: "https://github.com/apple/swift-algorithms", from: "1.2.1")
+.product(name: "Algorithms", package: "swift-algorithms")
+
+// This fork
+.package(url: "https://github.com/rule-forks/apple-swift-algorithms", branch: "main")
+.product(name: "Algorithms", package: "apple-swift-algorithms")
 ```
 
-Include `"Algorithms"` as a dependency for your executable target:
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
 ```swift
-.target(name: "<target>", dependencies: [
-    .product(name: "Algorithms", package: "swift-algorithms"),
-]),
+platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-Finally, add `import Algorithms` to your source code.
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/apple/swift-algorithms`, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, and SwiftPM fetches this fork in its place:
 
-## Source Stability
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-algorithms --mirror https://github.com/rule-forks/apple-swift-algorithms
+```
 
-The Swift Algorithms package is source stable; version numbers follow [Semantic Versioning](https://semver.org/). Source breaking changes to public API can only land in a new major version.
+Without a mirror SwiftPM refuses two packages with the same module.
 
-The public API of the `swift-algorithms` package consists of non-underscored declarations that are marked `public` in the `Algorithms` module. Interfaces that aren't part of the public API may continue to change in any release, including patch releases.
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
-Future minor versions of the package may introduce changes to these rules as needed.
+`Guides` and `Sources/Algorithms/Documentation.docc` hold Apple's guides to the API and its documentation, unchanged. Apple's tests also reach names that are not public. `FlattenCollection`, `interspersedMap(_:with:)`, `nextPermutation()` and `_reverse(subrange:until:)` are here for those tests alone, and nothing else uses them. The fork's own tests are in `Fork Tests`.
 
-We'd like this package to quickly embrace Swift language and toolchain improvements that are relevant to its mandate. Accordingly, from time to time, we expect that new versions of this package will require clients to upgrade to a more recent Swift toolchain release. Requiring a new Swift release will only require a minor version bump.
+No rule.codes package depends on this one.
 
-[docs]: https://swiftpackageindex.com/apple/swift-algorithms/documentation/algorithms
-[announcement]: https://swift.org/blog/swift-algorithms/
-[guides]: https://github.com/apple/swift-algorithms/tree/main/Guides
+## License
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the guides, the documentation, the tests and the code marked above as Apple's are Apple's and the Swift project authors', under the Apache 2.0 licence with its Runtime Library Exception in `LICENSE-APACHE`. Each file that comes from the original keeps its header, and a changed one says so.
