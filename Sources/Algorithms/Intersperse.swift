@@ -18,10 +18,10 @@
 public struct InterspersedSequence<Base: Sequence> {
   @usableFromInline
   internal let base: Base
-
+  
   @usableFromInline
   internal let separator: Base.Element
-
+  
   @inlinable
   internal init(base: Base, separator: Base.Element) {
     self.base = base
@@ -38,16 +38,16 @@ extension InterspersedSequence: Sequence {
       case element(Base.Element)
       case separator
     }
-
+    
     @usableFromInline
     internal var iterator: Base.Iterator
-
+    
     @usableFromInline
     internal let separator: Base.Element
-
+    
     @usableFromInline
     internal var state = State.start
-
+    
     @inlinable
     internal init(iterator: Base.Iterator, separator: Base.Element) {
       self.iterator = iterator
@@ -89,7 +89,7 @@ extension InterspersedSequence: Collection where Base: Collection {
       case element(Base.Index)
       case separator(next: Base.Index)
     }
-
+    
     @usableFromInline
     internal let representation: Representation
 
@@ -101,15 +101,15 @@ extension InterspersedSequence: Collection where Base: Collection {
     @inlinable
     public static func < (lhs: Index, rhs: Index) -> Bool {
       switch (lhs.representation, rhs.representation) {
-      case (.element(let li), .element(let ri)),
-        (.separator(next: let li), .separator(next: let ri)),
-        (.element(let li), .separator(next: let ri)):
+      case let (.element(li), .element(ri)),
+           let (.separator(next: li), .separator(next: ri)),
+           let (.element(li), .separator(next: ri)):
         return li < ri
-      case (.separator(next: let li), .element(let ri)):
+      case let (.separator(next: li), .element(ri)):
         return li <= ri
       }
     }
-
+    
     @inlinable
     internal static func element(_ index: Base.Index) -> Self {
       Self(representation: .element(index))
@@ -135,9 +135,9 @@ extension InterspersedSequence: Collection where Base: Collection {
   public func index(after i: Index) -> Index {
     precondition(i != endIndex, "Can't advance past endIndex")
     switch i.representation {
-    case .element(let index):
+    case let .element(index):
       return .separator(next: base.index(after: index))
-    case .separator(let next):
+    case let .separator(next):
       return .element(next)
     }
   }
@@ -149,20 +149,20 @@ extension InterspersedSequence: Collection where Base: Collection {
     case .separator: return separator
     }
   }
-
+  
   @inlinable
   public func distance(from start: Index, to end: Index) -> Int {
     switch (start.representation, end.representation) {
-    case (.element(let element), .separator(next: let separator)):
+    case let (.element(element), .separator(next: separator)):
       return 2 * base.distance(from: element, to: separator) - 1
-    case (.separator(next: let separator), .element(let element)):
+    case let (.separator(next: separator), .element(element)):
       return 2 * base.distance(from: separator, to: element) + 1
-    case (.element(let start), .element(let end)),
-      (.separator(let start), .separator(let end)):
+    case let (.element(start), .element(end)),
+         let (.separator(start), .separator(end)):
       return 2 * base.distance(from: start, to: end)
     }
   }
-
+  
   @inlinable
   public func index(_ index: Index, offsetBy distance: Int) -> Index {
     distance >= 0
@@ -172,94 +172,84 @@ extension InterspersedSequence: Collection where Base: Collection {
 
   @inlinable
   public func index(
-    _ index: Index,
-    offsetBy distance: Int,
-    limitedBy limit: Index
-  ) -> Index? {
-    if distance >= 0 {
-      return limit >= index
-        ? offsetForward(index, by: distance, limitedBy: limit)
-        : offsetForward(index, by: distance)
-    } else {
-      return limit <= index
-        ? offsetBackward(index, by: -distance, limitedBy: limit)
-        : offsetBackward(index, by: -distance)
+      _ index: Index,
+      offsetBy distance: Int,
+      limitedBy limit: Index
+    ) -> Index? {
+      if distance >= 0 {
+        return limit >= index
+          ? offsetForward(index, by: distance, limitedBy: limit)
+          : offsetForward(index, by: distance)
+      } else {
+        return limit <= index
+          ? offsetBackward(index, by: -distance, limitedBy: limit)
+          : offsetBackward(index, by: -distance)
+      }
     }
-  }
-
+  
   @inlinable
   internal func offsetForward(_ i: Index, by distance: Int) -> Index {
     guard let index = offsetForward(i, by: distance, limitedBy: endIndex)
-    else { fatalError("Index is out of bounds") }
+      else { fatalError("Index is out of bounds") }
     return index
   }
-
+  
   @inlinable
   internal func offsetBackward(_ i: Index, by distance: Int) -> Index {
     guard let index = offsetBackward(i, by: distance, limitedBy: startIndex)
-    else { fatalError("Index is out of bounds") }
+      else { fatalError("Index is out of bounds") }
     return index
   }
-
+    
   @inlinable
   internal func offsetForward(
-    _ index: Index,
-    by distance: Int,
-    limitedBy limit: Index
+    _ index: Index, by distance: Int, limitedBy limit: Index
   ) -> Index? {
     assert(distance >= 0)
     assert(limit >= index)
-
-    switch (
-      index.representation, limit.representation, distance.isMultiple(of: 2)
-    ) {
-    case (.element(let index), .element(let limit), true),
-      (.separator(next: let index), .element(let limit), false):
+    
+    switch (index.representation, limit.representation, distance.isMultiple(of: 2)) {
+    case let (.element(index), .element(limit), true),
+         let (.separator(next: index), .element(limit), false):
       return base.index(index, offsetBy: distance / 2, limitedBy: limit)
         .map { .element($0) }
-
-    case (.element(let index), .element(let limit), false),
-      (.element(let index), .separator(next: let limit), false),
-      (.separator(next: let index), .element(let limit), true),
-      (.separator(next: let index), .separator(next: let limit), true):
+      
+    case let (.element(index), .element(limit), false),
+         let (.element(index), .separator(next: limit), false),
+         let (.separator(next: index), .element(limit), true),
+         let (.separator(next: index), .separator(next: limit), true):
       return base.index(index, offsetBy: (distance + 1) / 2, limitedBy: limit)
         .map { .separator(next: $0) }
-
-    case (.element(let index), .separator(next: let limit), true),
-      (.separator(next: let index), .separator(next: let limit), false):
+      
+    case let (.element(index), .separator(next: limit), true),
+         let (.separator(next: index), .separator(next: limit), false):
       return base.index(index, offsetBy: distance / 2, limitedBy: limit)
         .flatMap { $0 == limit ? nil : .element($0) }
     }
   }
-
+  
   @inlinable
   internal func offsetBackward(
-    _ index: Index,
-    by distance: Int,
-    limitedBy limit: Index
+    _ index: Index, by distance: Int, limitedBy limit: Index
   ) -> Index? {
     assert(distance >= 0)
     assert(limit <= index)
-
-    switch (
-      index.representation, limit.representation, distance.isMultiple(of: 2)
-    ) {
-    case (.element(let index), .element(let limit), true),
-      (.element(let index), .separator(next: let limit), true),
-      (.separator(next: let index), .element(let limit), false),
-      (.separator(next: let index), .separator(next: let limit), false):
-      return base.index(
-        index, offsetBy: -((distance + 1) / 2), limitedBy: limit
-      )
-      .map { .element($0) }
-
-    case (.element(let index), .separator(next: let limit), false),
-      (.separator(next: let index), .separator(next: let limit), true):
+    
+    switch (index.representation, limit.representation, distance.isMultiple(of: 2)) {
+    case let (.element(index), .element(limit), true),
+         let (.element(index), .separator(next: limit), true),
+         let (.separator(next: index), .element(limit), false),
+         let (.separator(next: index), .separator(next: limit), false):
+      return base.index(index, offsetBy: -((distance + 1) / 2), limitedBy: limit)
+        .map { .element($0) }
+      
+    case let (.element(index), .separator(next: limit), false),
+         let (.separator(next: index), .separator(next: limit), true):
       return base.index(index, offsetBy: -(distance / 2), limitedBy: limit)
         .map { .separator(next: $0) }
-
-    case (.element(let index), .element(let limit), false),
-      (.separator(next: let index), .element(let limit), true):
+      
+    case let (.element(index), .element(limit), false),
+         let (.separator(next: index), .element(limit), true):
       return base.index(index, offsetBy: -(distance / 2), limitedBy: limit)
         .flatMap { $0 == limit ? nil : .separator(next: $0) }
     }
@@ -267,31 +257,33 @@ extension InterspersedSequence: Collection where Base: Collection {
 }
 
 extension InterspersedSequence: BidirectionalCollection
-where Base: BidirectionalCollection {
+  where Base: BidirectionalCollection
+{
   @inlinable
   public func index(before i: Index) -> Index {
     precondition(i != startIndex, "Can't move before startIndex")
     switch i.representation {
-    case .element(let index):
+    case let .element(index):
       return .separator(next: index)
-    case .separator(let next):
+    case let .separator(next):
       return .element(base.index(before: next))
     }
   }
 }
 
 extension InterspersedSequence: RandomAccessCollection
-where Base: RandomAccessCollection {}
+  where Base: RandomAccessCollection {}
 
 extension InterspersedSequence: LazySequenceProtocol
-where Base: LazySequenceProtocol {}
+  where Base: LazySequenceProtocol {}
 
 extension InterspersedSequence: LazyCollectionProtocol
-where Base: LazySequenceProtocol & Collection {}
+  where Base: LazySequenceProtocol & Collection {}
 
 //===----------------------------------------------------------------------===//
 // InterspersedMap
 //===----------------------------------------------------------------------===//
+
 
 /// A sequence over the results of applying a closure to the sequence's
 /// elements, with a separator that separates each pair of adjacent transformed
@@ -300,10 +292,10 @@ where Base: LazySequenceProtocol & Collection {}
 internal struct InterspersedMapSequence<Base: Sequence, Result> {
   @usableFromInline
   internal let base: Base
-
+  
   @usableFromInline
   internal let transform: (Base.Element) -> Result
-
+  
   @usableFromInline
   internal let separator: (Base.Element, Base.Element) -> Result
 }
@@ -317,19 +309,19 @@ extension InterspersedMapSequence: Sequence {
       case element(Base.Element)
       case separator(previous: Base.Element)
     }
-
+    
     @usableFromInline
     internal var base: Base.Iterator
-
+    
     @usableFromInline
     internal let transform: (Base.Element) -> Result
-
+    
     @usableFromInline
     internal let separator: (Base.Element, Base.Element) -> Result
-
+    
     @usableFromInline
     internal var state = State.start
-
+    
     @inlinable
     internal init(
       base: Base.Iterator,
@@ -376,64 +368,61 @@ extension InterspersedMapSequence: Collection where Base: Collection {
       case element(Base.Index)
       case separator(previous: Base.Index, next: Base.Index)
     }
-
+    
     @usableFromInline
-    internal let base: Representation
-
+    internal let representation: Representation
+    
     @inlinable
     internal init(representation: Representation) {
-      self.base = representation
+      self.representation = representation
     }
-
+    
     @inlinable
     internal static func element(_ index: Base.Index) -> Self {
       Self(representation: .element(index))
     }
 
     @inlinable
-    internal static func separator(
-      previous: Base.Index,
-      next: Base.Index
-    ) -> Self {
+    internal static func separator(previous: Base.Index, next: Base.Index) -> Self {
       Self(representation: .separator(previous: previous, next: next))
     }
-
+    
     @inlinable
     internal static func == (lhs: Self, rhs: Self) -> Bool {
-      switch (lhs.base, rhs.base) {
-      case (.element(let lhs), .element(let rhs)),
-        (.separator(_, next: let lhs), .separator(_, next: let rhs)):
+      switch (lhs.representation, rhs.representation) {
+      case let (.element(lhs), .element(rhs)),
+           let (.separator(_, next: lhs), .separator(_, next: rhs)):
         return lhs == rhs
       case (.element, .separator), (.separator, .element):
         return false
       }
     }
-
+    
     @inlinable
     internal static func < (lhs: Self, rhs: Self) -> Bool {
-      switch (lhs.base, rhs.base) {
-      case (.element(let lhs), .element(let rhs)),
-        (.separator(_, next: let lhs), .separator(_, next: let rhs)),
-        (.element(let lhs), .separator(_, next: let rhs)),
-        (.separator(previous: let lhs, _), .element(let rhs)):
+      switch (lhs.representation, rhs.representation) {
+      case let (.element(lhs), .element(rhs)),
+           let (.separator(_, next: lhs), .separator(_, next: rhs)),
+           let (.element(lhs), .separator(_, next: rhs)),
+           let (.separator(previous: lhs, _), .element(rhs)):
         return lhs < rhs
       }
     }
   }
-
+  
   @inlinable
   internal var startIndex: Index {
     base.isEmpty ? endIndex : .element(base.startIndex)
   }
-
+  
   @inlinable
   internal var endIndex: Index {
     .separator(previous: base.endIndex, next: base.endIndex)
   }
-
+  
   @inlinable
   internal func index(after index: Index) -> Index {
-    switch index.base {
+    switch index.representation {
     case .element(let index):
       let next = base.index(after: index)
       return .separator(previous: index, next: next)
@@ -441,39 +430,39 @@ extension InterspersedMapSequence: Collection where Base: Collection {
       return .element(next)
     }
   }
-
+  
   @inlinable
   internal subscript(position: Index) -> Result {
-    switch position.base {
+    switch position.representation {
     case .element(let index):
       return transform(base[index])
-    case .separator(let previous, let next):
+    case let .separator(previous, next):
       return separator(base[previous], base[next])
     }
   }
-
+  
   @inlinable
   internal func distance(from start: Index, to end: Index) -> Int {
-    switch (start.base, end.base) {
-    case (.element(let lhs), .element(let rhs)),
-      (.separator(_, next: let lhs), .separator(_, next: let rhs)):
+    switch (start.representation, end.representation) {
+    case let (.element(lhs), .element(rhs)),
+         let (.separator(_, next: lhs), .separator(_, next: rhs)):
       return 2 * base.distance(from: lhs, to: rhs)
-    case (.element(let lhs), .separator(_, next: let rhs)):
+    case let (.element(lhs), .separator(_, next: rhs)):
       return 2 * base.distance(from: lhs, to: rhs) - 1
-    case (.separator(_, next: let lhs), .element(let rhs)):
+    case let (.separator(_, next: lhs), .element(rhs)):
       return 2 * base.distance(from: lhs, to: rhs) + 1
     }
   }
-
+  
   @inlinable
   internal func index(_ index: Index, offsetBy distance: Int) -> Index {
     guard distance != 0 else { return index }
-
+    
     return distance > 0
       ? offsetForward(index, by: distance)
       : offsetBackward(index, by: -distance)
   }
-
+  
   @inlinable
   internal func index(
     _ index: Index,
@@ -481,7 +470,7 @@ extension InterspersedMapSequence: Collection where Base: Collection {
     limitedBy limit: Index
   ) -> Index? {
     guard distance != 0 else { return index }
-
+    
     if distance > 0 {
       return limit >= index
         ? offsetForward(index, by: distance, limitedBy: limit)
@@ -492,40 +481,38 @@ extension InterspersedMapSequence: Collection where Base: Collection {
         : offsetBackward(index, by: -distance)
     }
   }
-
+  
   @inlinable
   internal func offsetForward(_ i: Index, by distance: Int) -> Index {
     guard let index = offsetForward(i, by: distance, limitedBy: endIndex)
     else { fatalError("Index is out of bounds") }
     return index
   }
-
+  
   @inlinable
   internal func offsetBackward(_ i: Index, by distance: Int) -> Index {
     guard let index = offsetBackward(i, by: distance, limitedBy: startIndex)
     else { fatalError("Index is out of bounds") }
     return index
   }
-
+  
   @inlinable
   internal func offsetForward(
-    _ index: Index,
-    by distance: Int,
-    limitedBy limit: Index
+    _ index: Index, by distance: Int, limitedBy limit: Index
   ) -> Index? {
     assert(distance > 0)
     assert(limit >= index)
-
-    switch (index.base, limit.base, distance.isMultiple(of: 2)) {
-    case (.element(let index), .element(let limit), true),
-      (.separator(_, next: let index), .element(let limit), false):
+    
+    switch (index.representation, limit.representation, distance.isMultiple(of: 2)) {
+    case let (.element(index), .element(limit), true),
+         let (.separator(_, next: index), .element(limit), false):
       return base.index(index, offsetBy: distance / 2, limitedBy: limit)
         .map { .element($0) }
-
-    case (.element(let index), .element(let limit), false),
-      (.element(let index), .separator(_, next: let limit), false),
-      (.separator(_, next: let index), .element(let limit), true),
-      (.separator(_, next: let index), .separator(_, next: let limit), true):
+      
+    case let (.element(index), .element(limit), false),
+         let (.element(index), .separator(_, next: limit), false),
+         let (.separator(_, next: index), .element(limit), true),
+         let (.separator(_, next: index), .separator(_, next: limit), true):
       return base.index(index, offsetBy: (distance - 1) / 2, limitedBy: limit)
         .flatMap {
           guard $0 != limit else { return nil }
@@ -534,40 +521,36 @@ extension InterspersedMapSequence: Collection where Base: Collection {
             ? endIndex
             : .separator(previous: $0, next: next)
         }
-
-    case (.element(let index), .separator(_, next: let limit), true),
-      (.separator(_, next: let index), .separator(_, next: let limit), false):
+      
+    case let (.element(index), .separator(_, next: limit), true),
+         let (.separator(_, next: index), .separator(_, next: limit), false):
       return base.index(index, offsetBy: distance / 2, limitedBy: limit)
         .flatMap { $0 == limit ? nil : .element($0) }
     }
   }
-
+  
   @inlinable
   internal func offsetBackward(
-    _ index: Index,
-    by distance: Int,
-    limitedBy limit: Index
+    _ index: Index, by distance: Int, limitedBy limit: Index
   ) -> Index? {
     assert(distance > 0)
     assert(limit <= index)
-
-    switch (index.base, limit.base, distance.isMultiple(of: 2)) {
-    case (.element(let index), .element(let limit), true),
-      (.element(let index), .separator(_, next: let limit), true),
-      (.separator(_, next: let index), .element(let limit), false),
-      (.separator(_, next: let index), .separator(_, next: let limit), false):
-      return
-        base
-        .index(index, offsetBy: -((distance + 1) / 2), limitedBy: limit)
+    
+    switch (index.representation, limit.representation, distance.isMultiple(of: 2)) {
+    case let (.element(index), .element(limit), true),
+         let (.element(index), .separator(_, next: limit), true),
+         let (.separator(_, next: index), .element(limit), false),
+         let (.separator(_, next: index), .separator(_, next: limit), false):
+      return base.index(index, offsetBy: -((distance + 1) / 2), limitedBy: limit)
         .map { .element($0) }
-
-    case (.element(let index), .separator(_, next: let limit), false),
-      (.separator(_, next: let index), .separator(_, next: let limit), true):
+      
+    case let (.element(index), .separator(_, next: limit), false),
+         let (.separator(_, next: index), .separator(_, next: limit), true):
       return base.index(index, offsetBy: -(distance / 2), limitedBy: limit)
         .map { .separator(previous: base.index($0, offsetBy: -1), next: $0) }
-
-    case (.element(let index), .element(let limit), false),
-      (.separator(_, next: let index), .element(let limit), true):
+      
+    case let (.element(index), .element(limit), false),
+         let (.separator(_, next: index), .element(limit), true):
       return base.index(index, offsetBy: -(distance / 2), limitedBy: limit)
         .flatMap {
           $0 == limit
@@ -579,14 +562,15 @@ extension InterspersedMapSequence: Collection where Base: Collection {
 }
 
 extension InterspersedMapSequence: BidirectionalCollection
-where Base: BidirectionalCollection {
+  where Base: BidirectionalCollection
+{
   @inlinable
   internal func index(before index: Index) -> Index {
-    switch index.base {
+    switch index.representation {
     case .element(let index):
       let previous = base.index(before: index)
       return .separator(previous: previous, next: index)
-    case .separator(let previous, let next):
+    case let .separator(previous, next):
       let index = next == base.endIndex ? base.index(before: next) : previous
       return .element(index)
     }
@@ -594,10 +578,11 @@ where Base: BidirectionalCollection {
 }
 
 extension InterspersedMapSequence.Index: Hashable
-where Base.Index: Hashable {
+  where Base.Index: Hashable
+{
   @inlinable
   internal func hash(into hasher: inout Hasher) {
-    switch base {
+    switch representation {
     case .element(let base):
       hasher.combine(false)
       hasher.combine(base)
@@ -610,7 +595,7 @@ where Base.Index: Hashable {
 
 extension InterspersedMapSequence: LazySequenceProtocol {}
 extension InterspersedMapSequence: LazyCollectionProtocol
-where Base: Collection {}
+  where Base: Collection {}
 
 //===----------------------------------------------------------------------===//
 // interspersed(with:)

@@ -24,9 +24,9 @@ extension Either: Equatable where Left: Equatable, Right: Equatable {
   @usableFromInline
   internal static func == (lhs: Self, rhs: Self) -> Bool {
     switch (lhs, rhs) {
-    case (.left(let lhs), .left(let rhs)):
+    case let (.left(lhs), .left(rhs)):
       return lhs == rhs
-    case (.right(let lhs), .right(let rhs)):
+    case let (.right(lhs), .right(rhs)):
       return lhs == rhs
     case (.left, .right), (.right, .left):
       return false
@@ -38,9 +38,9 @@ extension Either: Comparable where Left: Comparable, Right: Comparable {
   @usableFromInline
   internal static func < (lhs: Self, rhs: Self) -> Bool {
     switch (lhs, rhs) {
-    case (.left(let lhs), .left(let rhs)):
+    case let (.left(lhs), .left(rhs)):
       return lhs < rhs
-    case (.right(let lhs), .right(let rhs)):
+    case let (.right(lhs), .right(rhs)):
       return lhs < rhs
     case (.left, .right):
       return true
@@ -57,7 +57,8 @@ extension Either: Comparable where Left: Comparable, Right: Comparable {
 /// A sequence that has one of the two specified types.
 @usableFromInline
 internal enum EitherSequence<Left: Sequence, Right: Sequence>
-where Left.Element == Right.Element {
+  where Left.Element == Right.Element
+{
   case left(Left)
   case right(Right)
 }
@@ -67,16 +68,16 @@ extension EitherSequence: Sequence {
   internal struct Iterator: IteratorProtocol {
     @usableFromInline
     internal var left: Left.Iterator?
-
+    
     @usableFromInline
     internal var right: Right.Iterator?
-
+    
     @inlinable
     internal mutating func next() -> Left.Element? {
       left?.next() ?? right?.next()
     }
   }
-
+  
   @usableFromInline
   internal func makeIterator() -> Iterator {
     switch self {
@@ -89,7 +90,8 @@ extension EitherSequence: Sequence {
 }
 
 extension EitherSequence: Collection
-where Left: Collection, Right: Collection, Left.Element == Right.Element {
+  where Left: Collection, Right: Collection, Left.Element == Right.Element
+{
   @usableFromInline
   internal typealias Index = Either<Left.Index, Right.Index>
 
@@ -116,9 +118,9 @@ where Left: Collection, Right: Collection, Left.Element == Right.Element {
   @inlinable
   internal subscript(position: Index) -> Element {
     switch (self, position) {
-    case (.left(let s), .left(let i)):
+    case let (.left(s), .left(i)):
       return s[i]
-    case (.right(let s), .right(let i)):
+    case let (.right(s), .right(i)):
       return s[i]
     default:
       fatalError()
@@ -127,10 +129,10 @@ where Left: Collection, Right: Collection, Left.Element == Right.Element {
 
   @inlinable
   internal func index(after i: Index) -> Index {
-    switch (self, i) {
-    case (.left(let s), .left(let i)):
+    switch (self,i) {
+    case let (.left(s), .left(i)):
       return .left(s.index(after: i))
-    case (.right(let s), .right(let i)):
+    case let (.right(s), .right(i)):
       return .right(s.index(after: i))
     default:
       fatalError()
@@ -144,9 +146,9 @@ where Left: Collection, Right: Collection, Left.Element == Right.Element {
     limitedBy limit: Index
   ) -> Index? {
     switch (self, i, limit) {
-    case (.left(let s), .left(let i), .left(let limit)):
+    case let (.left(s), .left(i), .left(limit)):
       return s.index(i, offsetBy: distance, limitedBy: limit).map { .left($0) }
-    case (.right(let s), .right(let i), .right(let limit)):
+    case let (.right(s), .right(i), .right(limit)):
       return s.index(i, offsetBy: distance, limitedBy: limit).map { .right($0) }
     default:
       fatalError()
@@ -156,9 +158,9 @@ where Left: Collection, Right: Collection, Left.Element == Right.Element {
   @inlinable
   internal func index(_ i: Index, offsetBy distance: Int) -> Index {
     switch (self, i) {
-    case (.left(let s), .left(let i)):
+    case let (.left(s), .left(i)):
       return .left(s.index(i, offsetBy: distance))
-    case (.right(let s), .right(let i)):
+    case let (.right(s), .right(i)):
       return .right(s.index(i, offsetBy: distance))
     default:
       fatalError()
@@ -168,9 +170,9 @@ where Left: Collection, Right: Collection, Left.Element == Right.Element {
   @inlinable
   internal func distance(from start: Index, to end: Index) -> Int {
     switch (self, start, end) {
-    case (.left(let s), .left(let i), .left(let j)):
+    case let (.left(s), .left(i), .left(j)):
       return s.distance(from: i, to: j)
-    case (.right(let s), .right(let i), .right(let j)):
+    case let (.right(s), .right(i), .right(j)):
       return s.distance(from: i, to: j)
     default:
       fatalError()
@@ -179,13 +181,14 @@ where Left: Collection, Right: Collection, Left.Element == Right.Element {
 }
 
 extension EitherSequence: BidirectionalCollection
-where Left: BidirectionalCollection, Right: BidirectionalCollection {
+  where Left: BidirectionalCollection, Right: BidirectionalCollection
+{
   @inlinable
   internal func index(before i: Index) -> Index {
     switch (self, i) {
-    case (.left(let s), .left(let i)):
+    case let (.left(s), .left(i)):
       return .left(s.index(before: i))
-    case (.right(let s), .right(let i)):
+    case let (.right(s), .right(i)):
       return .right(s.index(before: i))
     default:
       fatalError()
@@ -194,4 +197,4 @@ where Left: BidirectionalCollection, Right: BidirectionalCollection {
 }
 
 extension EitherSequence: RandomAccessCollection
-where Left: RandomAccessCollection, Right: RandomAccessCollection {}
+  where Left: RandomAccessCollection, Right: RandomAccessCollection {}

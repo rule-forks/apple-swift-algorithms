@@ -9,12 +9,12 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class UniquePermutationsTests: XCTestCase {
   static let numbers = [1, 1, 1, 2, 3]
-
+  
   static let numbersPermutations: [[[Int]]] = [
     // k = 0
     [[]],
@@ -23,70 +23,64 @@ final class UniquePermutationsTests: XCTestCase {
     // 2
     [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]],
     // 3
-    [
-      [1, 1, 1], [1, 1, 2], [1, 1, 3],
-      [1, 2, 1], [1, 2, 3], [1, 3, 1], [1, 3, 2],
-      [2, 1, 1], [2, 1, 3], [2, 3, 1],
-      [3, 1, 1], [3, 1, 2], [3, 2, 1],
-    ],
+    [[1, 1, 1], [1, 1, 2], [1, 1, 3],
+     [1, 2, 1], [1, 2, 3], [1, 3, 1], [1, 3, 2],
+     [2, 1, 1], [2, 1, 3], [2, 3, 1],
+     [3, 1, 1], [3, 1, 2], [3, 2, 1]],
     // 4
-    [
-      [1, 1, 1, 2], [1, 1, 1, 3],
-      [1, 1, 2, 1], [1, 1, 2, 3],
-      [1, 1, 3, 1], [1, 1, 3, 2],
-      [1, 2, 1, 1], [1, 2, 1, 3], [1, 2, 3, 1],
-      [1, 3, 1, 1], [1, 3, 1, 2], [1, 3, 2, 1],
-      [2, 1, 1, 1], [2, 1, 1, 3], [2, 1, 3, 1], [2, 3, 1, 1],
-      [3, 1, 1, 1], [3, 1, 1, 2], [3, 1, 2, 1], [3, 2, 1, 1],
-    ],
+    [[1, 1, 1, 2], [1, 1, 1, 3],
+     [1, 1, 2, 1], [1, 1, 2, 3],
+     [1, 1, 3, 1], [1, 1, 3, 2],
+     [1, 2, 1, 1], [1, 2, 1, 3], [1, 2, 3, 1],
+     [1, 3, 1, 1], [1, 3, 1, 2], [1, 3, 2, 1],
+     [2, 1, 1, 1], [2, 1, 1, 3], [2, 1, 3, 1], [2, 3, 1, 1],
+     [3, 1, 1, 1], [3, 1, 1, 2], [3, 1, 2, 1], [3, 2, 1, 1]],
     // 5
-    [
-      [1, 1, 1, 2, 3], [1, 1, 1, 3, 2],
-      [1, 1, 2, 1, 3], [1, 1, 2, 3, 1],
-      [1, 1, 3, 1, 2], [1, 1, 3, 2, 1],
-      [1, 2, 1, 1, 3], [1, 2, 1, 3, 1], [1, 2, 3, 1, 1],
-      [1, 3, 1, 1, 2], [1, 3, 1, 2, 1], [1, 3, 2, 1, 1],
-      [2, 1, 1, 1, 3], [2, 1, 1, 3, 1], [2, 1, 3, 1, 1], [2, 3, 1, 1, 1],
-      [3, 1, 1, 1, 2], [3, 1, 1, 2, 1], [3, 1, 2, 1, 1], [3, 2, 1, 1, 1],
-    ],
+    [[1, 1, 1, 2, 3], [1, 1, 1, 3, 2],
+     [1, 1, 2, 1, 3], [1, 1, 2, 3, 1],
+     [1, 1, 3, 1, 2], [1, 1, 3, 2, 1],
+     [1, 2, 1, 1, 3], [1, 2, 1, 3, 1], [1, 2, 3, 1, 1],
+     [1, 3, 1, 1, 2], [1, 3, 1, 2, 1], [1, 3, 2, 1, 1],
+     [2, 1, 1, 1, 3], [2, 1, 1, 3, 1], [2, 1, 3, 1, 1], [2, 3, 1, 1, 1],
+     [3, 1, 1, 1, 2], [3, 1, 1, 2, 1], [3, 1, 2, 1, 1], [3, 2, 1, 1, 1]]
   ]
 }
 
 extension UniquePermutationsTests {
   func testEmpty() {
-    expectEqualSequences(([] as [Int]).uniquePermutations(), [[]])
-    expectEqualSequences(([] as [Int]).uniquePermutations(ofCount: 0), [[]])
-    expectEqualSequences(([] as [Int]).uniquePermutations(ofCount: 1), [])
-    expectEqualSequences(
+    XCTAssertEqualSequences(([] as [Int]).uniquePermutations(), [[]])
+    XCTAssertEqualSequences(([] as [Int]).uniquePermutations(ofCount: 0), [[]])
+    XCTAssertEqualSequences(([] as [Int]).uniquePermutations(ofCount: 1), [])
+    XCTAssertEqualSequences(
       ([] as [Int]).uniquePermutations(ofCount: 1...3), [])
   }
-
+  
   func testSingleCounts() {
     for (k, expectation) in Self.numbersPermutations.enumerated() {
-      expectEqualSequences(
+      XCTAssertEqualSequences(
         expectation,
         Self.numbers.uniquePermutations(ofCount: k))
     }
-
-    expectEqualSequences(
+    
+    XCTAssertEqualSequences(
       Self.numbersPermutations[5],
       Self.numbers.uniquePermutations())
   }
-
+  
   func testRanges() {
     for lower in Self.numbersPermutations.indices {
       // upper bounded
-      expectEqualSequences(
+      XCTAssertEqualSequences(
         Self.numbersPermutations[...lower].joined(),
         Self.numbers.uniquePermutations(ofCount: ...lower))
-
+      
       // lower bounded
-      expectEqualSequences(
+      XCTAssertEqualSequences(
         Self.numbersPermutations[lower...].joined(),
         Self.numbers.uniquePermutations(ofCount: lower...))
 
       for upper in lower..<Self.numbersPermutations.count {
-        expectEqualSequences(
+        XCTAssertEqualSequences(
           Self.numbersPermutations[lower..<upper].joined(),
           Self.numbers.uniquePermutations(ofCount: lower..<upper))
       }
@@ -97,11 +91,11 @@ extension UniquePermutationsTests {
 extension UniquePermutationsTests {
   private final class IntBox: Hashable {
     var value: Int
-
+    
     init(_ value: Int) {
       self.value = value
     }
-
+    
     static func == (lhs: IntBox, rhs: IntBox) -> Bool {
       lhs.value == rhs.value
     }
@@ -117,13 +111,12 @@ extension UniquePermutationsTests {
     let numbers = Self.numbers.map(IntBox.init)
     for k in 0...numbers.count {
       for p in numbers.uniquePermutations(ofCount: k) {
-        XCTAssertTrue(
-          p.filter { $0.value == 1 }.allSatisfy { $0 === numbers[0] })
+        XCTAssertTrue(p.filter { $0.value == 1 }.allSatisfy { $0 === numbers[0] })
       }
     }
   }
-
+  
   func testLaziness() {
-    requireLazySequence("ABCD".lazy.uniquePermutations())
+    XCTAssertLazySequence("ABCD".lazy.uniquePermutations())
   }
 }

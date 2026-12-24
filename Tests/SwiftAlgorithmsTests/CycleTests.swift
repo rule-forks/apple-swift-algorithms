@@ -9,13 +9,13 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class CycleTests: XCTestCase {
   func testCycle() {
     let cycle = (1...4).cycled()
-    expectEqualSequences(
+    XCTAssertEqualSequences(
       [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
       cycle.prefix(20)
     )
@@ -32,12 +32,12 @@ final class CycleTests: XCTestCase {
   }
 
   func testCycleLazy() {
-    requireLazySequence((1...4).lazy.cycled())
+    XCTAssertLazySequence((1...4).lazy.cycled())
   }
 
   func testRepeated() {
     let repeats = (1...4).cycled(times: 3)
-    expectEqualSequences(
+    XCTAssertEqualSequences(
       [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
       repeats)
   }
@@ -58,7 +58,7 @@ final class CycleTests: XCTestCase {
   }
 
   func testRepeatedLazy() {
-    requireLazySequence((1...4).lazy.cycled(times: 3))
+    XCTAssertLazySequence((1...4).lazy.cycled(times: 3))
   }
 
   func testRepeatedIndexMethods() {
@@ -73,9 +73,8 @@ final class CycleTests: XCTestCase {
     nextIndex = cycle.index(nextIndex, offsetBy: 2, limitedBy: cycle.endIndex)!
     XCTAssertEqual(cycle.distance(from: startIndex, to: nextIndex), 8)
 
-    let outOfBounds = cycle.index(
-      nextIndex, offsetBy: 1,
-      limitedBy: cycle.endIndex)
+    let outOfBounds = cycle.index(nextIndex, offsetBy: 1,
+                                  limitedBy: cycle.endIndex)
     XCTAssertNil(outOfBounds)
 
     let previousIndex = cycle.index(before: nextIndex)

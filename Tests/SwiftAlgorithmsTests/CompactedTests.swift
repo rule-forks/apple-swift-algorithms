@@ -9,34 +9,33 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class CompactedTests: XCTestCase {
 
   let tests: [[Int?]] =
     [nil, nil, nil, 0, 1, 2]
-    .uniquePermutations(ofCount: 0...)
-    .map(Array.init)
-
+        .uniquePermutations(ofCount: 0...)
+        .map(Array.init)
+  
   func testCompactedCompacted() {
     for collection in self.tests {
       let seq = AnySequence(collection)
-      expectEqualSequences(
+      XCTAssertEqualSequences(
         seq.compactMap({ $0 }), seq.compacted())
-      expectEqualSequences(
+      XCTAssertEqualSequences(
         collection.compactMap({ $0 }), collection.compacted())
     }
   }
 
   func testCompactedBidirectionalCollection() {
     for array in self.tests {
-      expectEqualSequences(
-        array.compactMap({ $0 }).reversed(),
-        array.compacted().reversed())
+      XCTAssertEqualSequences(array.compactMap({ $0 }).reversed(),
+                              array.compacted().reversed())
     }
   }
-
+  
   func testCollectionTraversals() {
     let validator = IndexValidator<CompactedCollection<[Int?], Int>>()
     for array in self.tests {

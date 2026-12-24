@@ -9,8 +9,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class IndexedTests: XCTestCase {
   func testIndexed() {
@@ -27,8 +27,8 @@ final class IndexedTests: XCTestCase {
     let indexOfI = si.last(where: { $0.element == "I" })!.index
     XCTAssertEqual("I", s[indexOfI])
   }
-
+  
   func testIndexedLazy() {
-    requireLazyCollection("ABCD".lazy.indexed())
+    XCTAssertLazyCollection("ABCD".lazy.indexed())
   }
 }

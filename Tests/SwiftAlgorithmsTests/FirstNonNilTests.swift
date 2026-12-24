@@ -9,8 +9,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class FirstNonNilTests: XCTestCase {
   func testFirstNonNil() {

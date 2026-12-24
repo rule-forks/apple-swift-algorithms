@@ -9,8 +9,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class GroupedTests: XCTestCase {
   private final class SampleError: Error {}

@@ -9,8 +9,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Algorithms
 import XCTest
+import Algorithms
 
 final class UniqueTests: XCTestCase {
   func testUnique() {
@@ -18,40 +18,36 @@ final class UniqueTests: XCTestCase {
     let b = a.uniqued()
     XCTAssertEqual(b.sorted(), Set(a).sorted())
     XCTAssertEqual(10, Array(b).count)
-
+    
     let c: [Int] = []
-    expectEqualSequences(c.uniqued(), [])
-
+    XCTAssertEqualSequences(c.uniqued(), [])
+    
     let d = Array(repeating: 1, count: 10)
-    expectEqualSequences(d.uniqued(), [1])
+    XCTAssertEqualSequences(d.uniqued(), [1])
   }
-
+  
   func testUniqueOn() {
-    let a = [
-      "Albemarle", "Abeforth", "Astrology", "Brandywine", "Beatrice", "Axiom",
-    ]
+    let a = ["Albemarle", "Abeforth", "Astrology", "Brandywine", "Beatrice", "Axiom"]
     let b = a.uniqued(on: { $0.first })
     XCTAssertEqual(["Albemarle", "Brandywine"], b)
-
+    
     let c: [Int] = []
     XCTAssertEqual(c.uniqued(on: { $0.bitWidth }), [])
-
+    
     let d = Array(repeating: "Andromeda", count: 10)
-    expectEqualSequences(d.uniqued(on: { $0.first }), ["Andromeda"])
+    XCTAssertEqualSequences(d.uniqued(on: { $0.first }), ["Andromeda"])
   }
-
+  
   func testLazyUniqueOn() {
-    let a = [
-      "Albemarle", "Abeforth", "Astrology", "Brandywine", "Beatrice", "Axiom",
-    ]
+    let a = ["Albemarle", "Abeforth", "Astrology", "Brandywine", "Beatrice", "Axiom"]
     let b = a.lazy.uniqued(on: { $0.first })
-    expectEqualSequences(b, ["Albemarle", "Brandywine"])
-    requireLazySequence(b)
+    XCTAssertEqualSequences(b, ["Albemarle", "Brandywine"])
+    XCTAssertLazySequence(b)
 
     let c: [Int] = []
-    expectEqualSequences(c.lazy.uniqued(on: { $0.bitWidth }), [])
-
+    XCTAssertEqualSequences(c.lazy.uniqued(on: { $0.bitWidth }), [])
+    
     let d = Array(repeating: "Andromeda", count: 10)
-    expectEqualSequences(d.lazy.uniqued(on: { $0.first }), ["Andromeda"])
+    XCTAssertEqualSequences(d.lazy.uniqued(on: { $0.first }), ["Andromeda"])
   }
 }

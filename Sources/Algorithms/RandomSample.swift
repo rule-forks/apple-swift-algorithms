@@ -18,7 +18,7 @@ extension Double {
   internal static func root(_ x: Double, _ n: Int) -> Double {
     guard x >= 0 || n % 2 != 0 else { return .nan }
     if n == 3 { return cbrt(x) }
-    return Double(signOf: x, magnitudeOf: pow(x.magnitude, 1 / Double(n)))
+    return Double(signOf: x, magnitudeOf: pow(x.magnitude, 1/Double(n)))
   }
 
   @_transparent
@@ -36,7 +36,8 @@ internal import RealModule
 #elseif swift(>=5.10)
 import RealModule
 #else
-@_implementationOnly import RealModule
+@_implementationOnly
+import RealModule
 #endif
 
 //===----------------------------------------------------------------------===//
@@ -56,17 +57,16 @@ extension Collection {
   /// - Complexity: O(*n*), where *n* is the length of the collection.
   @inlinable
   public func randomStableSample<G: RandomNumberGenerator>(
-    count k: Int,
-    using rng: inout G
+    count k: Int, using rng: inout G
   ) -> [Element] {
     guard k > 0 else { return [] }
-
+    
     var remainingCount = count
     guard k < remainingCount else { return Array(self) }
-
+    
     var result: [Element] = []
     result.reserveCapacity(k)
-
+    
     var i = startIndex
     var countToSelect = k
     while countToSelect > 0 {
@@ -79,10 +79,10 @@ extension Collection {
       formIndex(after: &i)
       remainingCount -= 1
     }
-
+    
     return result
   }
-
+  
   /// Randomly selects the specified number of elements from this collection,
   /// maintaining their relative order.
   ///
@@ -111,16 +111,14 @@ extension Collection {
 
 @usableFromInline
 internal func nextW<G: RandomNumberGenerator>(
-  k: Int,
-  using rng: inout G
+  k: Int, using rng: inout G
 ) -> Double {
   Double.root(.random(in: 0..<1, using: &rng), k)
 }
 
 @usableFromInline
 internal func nextOffset<G: RandomNumberGenerator>(
-  w: Double,
-  using rng: inout G
+  w: Double, using rng: inout G
 ) -> Int {
   let offset = Double.log(.random(in: 0..<1, using: &rng)) / .log(onePlus: -w)
   return offset < Double(Int.max) ? Int(offset) : Int.max
@@ -141,30 +139,29 @@ extension Collection {
   ///   where *n* is the length of the collection.
   @inlinable
   public func randomSample<G: RandomNumberGenerator>(
-    count k: Int,
-    using rng: inout G
+    count k: Int, using rng: inout G
   ) -> [Element] {
     guard k > 0 else { return [] }
 
     var w = 1.0
     var result: [Element] = []
     result.reserveCapacity(k)
-
+    
     // Fill the reservoir with the first `k` elements.
     var i = startIndex
     while i != endIndex, result.count < k {
       result.append(self[i])
       formIndex(after: &i)
     }
-
+    
     while i != endIndex {
       // Calculate the next value of w.
       w *= nextW(k: k, using: &rng)
-
+      
       // Find index of the next element to swap into the reservoir.
       let offset = nextOffset(w: w, using: &rng)
       i = index(i, offsetBy: offset, limitedBy: endIndex) ?? endIndex
-
+      
       if i != endIndex {
         // Swap selected element with a randomly chosen one in the reservoir.
         let j = Int.random(in: 0..<result.count, using: &rng)
@@ -172,12 +169,12 @@ extension Collection {
         formIndex(after: &i)
       }
     }
-
+    
     // FIXME: necessary?
     result.shuffle(using: &rng)
     return result
   }
-
+  
   /// Randomly selects the specified number of elements from this collection.
   ///
   /// This method is equivalent to calling `randomSample(k:using:)`, passing in
@@ -211,15 +208,14 @@ extension Sequence {
   /// - Complexity: O(*n*), where *n* is the length of the sequence.
   @inlinable
   public func randomSample<G: RandomNumberGenerator>(
-    count k: Int,
-    using rng: inout G
+    count k: Int, using rng: inout G
   ) -> [Element] {
     guard k > 0 else { return [] }
-
+    
     var w = 1.0
     var result: [Element] = []
     result.reserveCapacity(k)
-
+    
     // Fill the reservoir with the first `k` elements.
     var iterator = makeIterator()
     while result.count < k, let el = iterator.next() {
@@ -229,26 +225,26 @@ extension Sequence {
     while true {
       // Calculate the next value of w.
       w *= nextW(k: k, using: &rng)
-
+      
       // Find the offset of the next element to swap into the reservoir.
       var offset = nextOffset(w: w, using: &rng)
-
+      
       // Skip over `offset` elements to find the selected element.
-      while offset > 0, iterator.next() != nil {
+      while offset > 0, let _ = iterator.next() {
         offset -= 1
       }
       guard let nextElement = iterator.next() else { break }
-
+      
       // Swap selected element with a randomly chosen one in the reservoir.
       let j = Int.random(in: 0..<result.count, using: &rng)
       result[j] = nextElement
     }
-
+    
     // FIXME: necessary?
     result.shuffle(using: &rng)
     return result
   }
-
+  
   /// Randomly selects the specified number of elements from this sequence.
   ///
   /// This method is equivalent to calling `randomSample(k:using:)`, passing in
