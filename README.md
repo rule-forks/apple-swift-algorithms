@@ -48,6 +48,17 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 No rule.codes package depends on this one.
 
+`Tests/Same Input` gives this package and Apple's the same input from a seed and compares what comes out (`rule codes fork input`): the elements and their order are the same, and what is listed here differs.
+
+## What differs from Apple's library
+
+- input `how often a lazy view calls its closure`: the lazy `reductions`, `split`, `uniqued` and `joined(by:)` call the closure when an element is asked for, not one element ahead, and `joined(by:)` asks for a separator once
+- input `how often the smallest by count are compared`: `min(count:)` and `max(count:)` sort what they keep in batches, so they compare more often on some inputs and less often on others
+- input `how often minAndMax compares`: the last element of an odd number is not compared with itself
+- input `a count no memory holds`: `min(count:)`, `max(count:)` and the random samples give every element where Apple's reserve memory for the count and stop the program or break their memory
+- input `a step or a range near Int.max`: a stride or a range whose places overflow an `Int` in Apple's library gives its elements here
+- input `an index moved outside a collection`: moving or reading past an end is a mistake of the caller in both, but the two do not stop the program at the same moves
+
 ## License
 
 This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the guides, the documentation, the tests and the code marked above as Apple's are Apple's and the Swift project authors', under the Apache 2.0 licence with its Runtime Library Exception in `LICENSE-APACHE`. Each file that comes from the original keeps its header, and a changed one says so.
