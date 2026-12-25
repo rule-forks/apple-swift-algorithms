@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "apple-swift-algorithms",
+    name: "swift-algorithms",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
