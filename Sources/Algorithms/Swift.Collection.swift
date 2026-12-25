@@ -133,7 +133,7 @@ extension Swift::Collection {
         guard count < self.count / 10 else {
             return Array(try sorted(by: areInIncreasingOrder).prefix(count))
         }
-        return try min(count: count, by: areInIncreasingOrder)
+        return try min(count: Cardinal(UInt(count)), by: areInIncreasingOrder)
     }
 
     @inlinable
@@ -144,7 +144,7 @@ extension Swift::Collection {
         guard count < self.count / 10 else {
             return Array(try sorted(by: areInIncreasingOrder).suffix(count))
         }
-        return try max(count: count, by: areInIncreasingOrder)
+        return try max(count: Cardinal(UInt(count)), by: areInIncreasingOrder)
     }
 }
 

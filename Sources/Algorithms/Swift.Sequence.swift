@@ -11,6 +11,7 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
+public import Cardinal
 public import Sequence
 public import Standard_Library_Extensions
 
@@ -80,7 +81,7 @@ extension Swift::Sequence {
         count: Int,
         sortedBy areInIncreasingOrder: (Element, Element) throws -> Bool
     ) rethrows -> [Element] {
-        try min(count: count, by: areInIncreasingOrder)
+        try min(count: Cardinal(UInt(count)), by: areInIncreasingOrder)
     }
 
     @inlinable
@@ -88,7 +89,7 @@ extension Swift::Sequence {
         count: Int,
         sortedBy areInIncreasingOrder: (Element, Element) throws -> Bool
     ) rethrows -> [Element] {
-        try max(count: count, by: areInIncreasingOrder)
+        try max(count: Cardinal(UInt(count)), by: areInIncreasingOrder)
     }
 }
 
