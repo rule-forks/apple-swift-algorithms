@@ -61,12 +61,12 @@ No rule.codes package depends on this one.
 - input `a count no memory holds`: `min(count:)`, `max(count:)` and the random samples give every element where Apple's reserve memory for the count and stop the program or break their memory
 - input `a step or a range near Int.max`: a stride or a range whose places overflow an `Int` in Apple's library gives its elements here
 - input `an index moved outside a collection`: moving or reading past an end is a mistake of the caller in both, but the two do not stop the program at the same moves
-- slower `Algorithms.adjacentPairs()`: 1.06 to 1.13 times the instructions; over an array or a range about six tenths of the extra is the runtime looking up the types of `collection`'s places under this package's index, over a string going backwards about half is grapheme walks from the start
-- slower `Algorithms.windows(ofCount:)`: 1.08 to 1.09 times the instructions; about half of the extra is that lookup of types
-- slower `Algorithms.cycled(times:)`: 1.07 to 1.09 times the instructions on a string; all of the extra is `sequence`'s repeated collection counting and measuring its base from the start at each move, which is to be repaired there
+- slower `Algorithms.adjacentPairs()`: 1.05 to 1.14 times the instructions; over an array or a range about six tenths of the extra is the runtime looking up the types of `collection`'s places under this package's index, over a string going backwards about half is grapheme walks from the start
+- slower `Algorithms.windows(ofCount:)`: 1.06 to 1.08 times the instructions; about half of the extra is that lookup of types
+- slower `Algorithms.combinations(ofCount:)`: 1.46 times the instructions where only `count` is asked, of it and of `permutations(ofCount:)`, a few times in a process; the extra is one lookup of a protocol conformance that the runtime makes once in a process
 - slower `Algorithms.min(count:sortedBy:)`: up to 1.12 times the instructions, `max` and the plain forms too; `cardinal` keeps twice the count and sorts it in batches, about half of the extra where a comparison is given, a quarter otherwise
-- slower `Algorithms.minAndMax()`: up to 1.17 times the instructions on a sequence read once; the comparing loop in `standard-library-extensions` costs less than Apple's, the extra is in the call around it
-- slower `Algorithms.chunked(on:)`: 1.07 times the instructions when lazy; about two thirds of the extra is the runtime looking up the types of `collection`'s runs under this package's index
+- slower `Algorithms.minAndMax()`: up to 1.18 times the instructions on a sequence read once; the comparing loop in `standard-library-extensions` costs less than Apple's, the extra is in the call around it
+- slower `Algorithms.chunked(on:)`: 1.06 times the instructions when lazy; about two thirds of the extra is the runtime looking up the types of `collection`'s runs under this package's index
 - slower `Algorithms.reductions(_:_:)`: 1.06 times the allocations where lazy, in the arrays built from it; why Apple's array grows less is not yet found
 
 ## License
