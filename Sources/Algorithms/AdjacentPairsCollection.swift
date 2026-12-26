@@ -11,13 +11,15 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
+public import Collection
+
 public struct AdjacentPairsCollection<Base: Swift::Collection> {
     @usableFromInline
-    internal let inner: WindowsOfCountCollection<Base>
+    internal let inner: Collection.Pairs<Base>
 
     @inlinable
     internal init(base: Base) {
-        self.inner = WindowsOfCountCollection(base: base, windowSize: 2)
+        self.inner = Collection.Pairs(base: base)
     }
 }
 
@@ -35,8 +37,7 @@ extension AdjacentPairsCollection: Swift::Collection {
 
     @inlinable
     public subscript(position: Index) -> (Base.Element, Base.Element) {
-        let pair = inner[position.inner]
-        return (pair[pair.startIndex], pair[pair.index(after: pair.startIndex)])
+        inner[position.inner]
     }
 
     @inlinable

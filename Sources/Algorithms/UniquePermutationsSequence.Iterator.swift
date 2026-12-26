@@ -31,6 +31,7 @@ extension UniquePermutationsSequence {
 extension UniquePermutationsSequence.Iterator {
     @inlinable
     public mutating func next() -> [Base.Element]? {
-        inner.next()?.map { base[$0] }
+        let base = base
+        return inner.next { base[$0] }
     }
 }

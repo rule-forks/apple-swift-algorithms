@@ -11,13 +11,15 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
+public import Collection
+
 extension ChunksOfCountCollection {
     public struct Index {
         @usableFromInline
-        internal let inner: Base.Index
+        internal let inner: Collection::Collection.Place<Base.Index>
 
         @inlinable
-        internal init(_ inner: Base.Index) {
+        internal init(_ inner: Collection::Collection.Place<Base.Index>) {
             self.inner = inner
         }
     }

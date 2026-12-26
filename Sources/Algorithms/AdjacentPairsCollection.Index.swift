@@ -11,13 +11,15 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
+public import Collection
+
 extension AdjacentPairsCollection {
     public struct Index: Swift::Comparable {
         @usableFromInline
-        internal let inner: WindowsOfCountCollection<Base>.Index
+        internal let inner: Collection::Collection.Place<Base.Index>
 
         @inlinable
-        internal init(_ inner: WindowsOfCountCollection<Base>.Index) {
+        internal init(_ inner: Collection::Collection.Place<Base.Index>) {
             self.inner = inner
         }
 

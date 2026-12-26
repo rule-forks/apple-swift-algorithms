@@ -14,6 +14,9 @@
 internal import Exponential
 
 @usableFromInline
+internal let reservedSample = 1024
+
+@usableFromInline
 internal func nextW(k: Int, using rng: inout some RandomNumberGenerator) -> Double {
     Double.exp(Double.log(.random(in: 0..<1, using: &rng)) / Double(k))
 }

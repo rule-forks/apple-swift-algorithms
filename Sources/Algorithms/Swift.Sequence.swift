@@ -117,6 +117,7 @@ extension Swift::Sequence {
     public func randomSample<G: RandomNumberGenerator>(count k: Int, using rng: inout G) -> [Element] {
         guard k > 0 else { return [] }
         var result: [Element] = []
+        result.reserveCapacity(Swift.min(k, reservedSample))
         var iterator = makeIterator()
         while result.count < k, let element = iterator.next() {
             result.append(element)
@@ -157,8 +158,9 @@ extension Swift::Sequence {
         _ transform: (inout Result, Element) throws -> Void
     ) rethrows -> [Result] {
         var current = initial
-        var output = [current]
+        var output: [Result] = []
         output.reserveCapacity(underestimatedCount + 1)
+        output.append(current)
         for element in self {
             try transform(&current, element)
             output.append(current)

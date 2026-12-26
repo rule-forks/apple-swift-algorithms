@@ -213,7 +213,9 @@ extension Swift::Collection {
     @inlinable
     public func randomSample<G: RandomNumberGenerator>(count k: Int, using rng: inout G) -> [Element] {
         guard k > 0 else { return [] }
-        var result = Array(prefix(k))
+        var result: [Element] = []
+        result.reserveCapacity(Swift.min(k, reservedSample))
+        for element in prefix(k) { result.append(element) }
         var weight = 1.0
         var index = index(startIndex, offsetBy: k, limitedBy: endIndex) ?? endIndex
         while index != endIndex {
