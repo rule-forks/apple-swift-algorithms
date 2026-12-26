@@ -63,7 +63,6 @@ No rule.codes package depends on this one.
 - input `an index moved outside a collection`: moving or reading past an end is a mistake of the caller in both, but the two do not stop the program at the same moves
 - slower `Algorithms.adjacentPairs()`: 1.06 to 1.13 times the instructions; over an array or a range about six tenths of the extra is the runtime looking up the types of `collection`'s places under this package's index, over a string going backwards about half is grapheme walks from the start
 - slower `Algorithms.windows(ofCount:)`: 1.08 to 1.09 times the instructions; about half of the extra is that lookup of types
-- slower `Algorithms.chunks(ofCount:)`: 1.07 times the instructions on a string; about a quarter lookup of types, a quarter grapheme walks, the rest the range each place holds
 - slower `Algorithms.cycled(times:)`: 1.07 to 1.09 times the instructions on a string; all of the extra is `sequence`'s repeated collection counting and measuring its base from the start at each move, which is to be repaired there
 - slower `Algorithms.min(count:sortedBy:)`: up to 1.12 times the instructions, `max` and the plain forms too; `cardinal` keeps twice the count and sorts it in batches, about half of the extra where a comparison is given, a quarter otherwise
 - slower `Algorithms.minAndMax()`: up to 1.17 times the instructions on a sequence read once; the comparing loop in `standard-library-extensions` costs less than Apple's, the extra is in the call around it

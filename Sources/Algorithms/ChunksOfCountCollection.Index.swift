@@ -16,10 +16,10 @@ public import Collection
 extension ChunksOfCountCollection {
     public struct Index {
         @usableFromInline
-        internal let inner: Collection::Collection.Place<Base.Index>
+        internal let inner: Collection::Collection.Pieces<Base>.Index
 
         @inlinable
-        internal init(_ inner: Collection::Collection.Place<Base.Index>) {
+        internal init(_ inner: Collection::Collection.Pieces<Base>.Index) {
             self.inner = inner
         }
     }
